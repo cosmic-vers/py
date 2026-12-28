@@ -1,30 +1,46 @@
+
 import numpy as np
 import matplotlib.pyplot as plt
-
-from sklearn.cluster import KMeans
 from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+from sklearn.mixture import GaussianMixture
+from sklearn.metrics import silhouette_score
+
+# Generate Data
 X, _ = make_blobs(
     n_samples=300,
-    centers=4,
-    cluster_std=0.60,
-    random_state=0
-)
-plt.scatter(X[:, 0], X[:, 1])
-plt.title("Data Points")
-plt.show()
-kmeans = KMeans(n_clusters=4, random_state=0, n_init=10)
-kmeans.fit(X)
-centers = kmeans.cluster_centers_
-labels = kmeans.labels_
-plt.scatter(X[:, 0], X[:, 1], c=labels)
-
-plt.scatter(
-    centers[:, 0],
-    centers[:, 1],
-    alpha=0.75,
-    s=200,
-    color='red'
+    centers=3,
+    cluster_std=1.0,
+    random_state=42
 )
 
-plt.title("Clustered Data")
+# K-Means Clustering
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+km_labels = kmeans.fit_predict(X)
+
+# EM / Gaussian Mixture Model
+gmm = GaussianMixture(n_components=3, random_state=42)
+gmm_labels = gmm.fit_predict(X)
+
+# Calculate Silhouette Scores
+print("K-Means silhouette score:",
+      round(silhouette_score(X, km_labels), 4))
+
+print("EM/GMM silhouette score:",
+      round(silhouette_score(X, gmm_labels), 4))
+
+# Plot Clustering Results
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+
+ax[0].scatter(X[:, 0], X[:, 1], c=km_labels)
+ax[0].set_title("K-Means")
+ax[0].set_xlabel("Feature 1")
+ax[0].set_ylabel("Feature 2")
+
+ax[1].scatter(X[:, 0], X[:, 1], c=gmm_labels)
+ax[1].set_title("EM / Gaussian Mixture")
+ax[1].set_xlabel("Feature 1")
+ax[1].set_ylabel("Feature 2")
+
+plt.tight_layout()
 plt.show()
